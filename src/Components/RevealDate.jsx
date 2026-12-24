@@ -11,6 +11,7 @@ export default function RevealDate() {
   const playingRef = useRef(false);
 
   const [revealed, setRevealed] = useState(false);
+  const [opening, setOpening] = useState(false);
 
   useEffect(() => {
     return () => timelineRef.current?.kill();
@@ -20,6 +21,7 @@ export default function RevealDate() {
     if (playingRef.current) return;
 
     playingRef.current = true;
+    setOpening(true);
 
     const items =
       dateRef.current.querySelectorAll("[data-date]");
@@ -42,6 +44,7 @@ export default function RevealDate() {
       gsap.set(dateRef.current, { autoAlpha: 1 });
 
       setRevealed(true);
+      setOpening(false);
       return;
     }
 
@@ -52,17 +55,23 @@ export default function RevealDate() {
     });
 
     const tl = gsap.timeline({
-      onComplete: () => setRevealed(true),
+      onComplete: () => {
+        setRevealed(true);
+        setOpening(false);
+      },
     });
 
     timelineRef.current = tl;
+
+    // Tap to Untie Fade Out
 
     tl.to(buttonRef.current, {
       autoAlpha: 0,
       duration: 0.3,
     })
 
-      // Bow loosening
+      // Bow Loosening
+
       .to(bowRef.current, {
         scale: 1.06,
         rotation: -3,
@@ -70,7 +79,8 @@ export default function RevealDate() {
         ease: "power2.inOut",
       })
 
-      // Bow comes down
+      // Bow Opening
+
       .to(bowRef.current, {
         y: 110,
         scale: 0.8,
@@ -80,7 +90,8 @@ export default function RevealDate() {
         ease: "power3.inOut",
       })
 
-      // Left ribbon
+      // Left Ribbon
+
       .to(
         leftRef.current,
         {
@@ -92,7 +103,8 @@ export default function RevealDate() {
         "-=0.7"
       )
 
-      // Right ribbon
+      // Right Ribbon
+
       .to(
         rightRef.current,
         {
@@ -104,7 +116,8 @@ export default function RevealDate() {
         "<"
       )
 
-      // Reveal date
+      // Date Reveal
+
       .to(
         dateRef.current,
         {
@@ -126,26 +139,35 @@ export default function RevealDate() {
 
   return (
     <section
-      className="relative mx-auto flex min-h-[90svh]
+      className="relative mx-auto flex min-h-[100svh]
                  w-full max-w-[500px] flex-col
                  items-center justify-center
-                 overflow-hidden py-16"
+                 overflow-hidden bg-[#939A7C]
+                 bg-center bg-no-repeat
+                 pt-[clamp(85px,20vw,110px)]
+                 pb-[clamp(130px,32vw,180px)]"
+      style={{
+        backgroundImage: "url('/save-date-background.webp')",
+        backgroundSize: "100% 100%",
+      }}
     >
+
       {/* Save The Date Heading */}
 
-      <div className="w-full px-6 text-center">
+      <div className="w-full px-8 text-center">
 
         <p
           className="font-lora text-[12px] uppercase
-                     tracking-[5px] text-[#AD895C]"
+                     tracking-[5px] text-[#987748]"
         >
           Save
         </p>
 
         <h2
-          className="font-dancing text-[80px]
+          className="mt-2 font-dancing
+                     text-[clamp(56px,16vw,80px)]
                      font-bold leading-none
-                     text-[#526D86]"
+                     text-[#657452]"
         >
           the Date
         </h2>
@@ -156,7 +178,7 @@ export default function RevealDate() {
 
       <div
         className="relative mt-8
-                   h-[clamp(300px,85vw,390px)]
+                   h-[clamp(310px,85vw,405px)]
                    w-full"
       >
 
@@ -165,31 +187,34 @@ export default function RevealDate() {
         <div
           ref={dateRef}
           aria-hidden={!revealed}
-          className="invisible absolute left-1/2 top-1/2
-                     z-10 w-[88%] -translate-x-1/2
+          className="invisible absolute left-1/2
+                     top-1/2 z-10 w-[85%]
+                     -translate-x-1/2
                      -translate-y-1/2 opacity-0"
         >
 
           <div
             className="flex items-center justify-center
-                       gap-5"
+                       gap-[clamp(12px,4vw,20px)]"
           >
 
-            {/* Day */}
+            {/* Wedding Day */}
 
             <h2
               data-date
-              className="font-lora text-[clamp(80px,25vw,115px)]
-                         leading-none text-[#526D86]"
+              className="font-lora
+                         text-[clamp(78px,25vw,115px)]
+                         leading-none text-[#657452]"
             >
-             28 
+              28
             </h2>
 
-            {/* Vertical Separator */}
+            {/* Vertical Golden Separator */}
 
             <div
               data-date
-              className="h-24 w-px bg-[#AD895C]"
+              className="h-24 w-px shrink-0
+                         bg-[#AD895C]"
             />
 
             {/* Month and Year */}
@@ -198,16 +223,19 @@ export default function RevealDate() {
 
               <p
                 data-date
-                className="font-lora text-[18px] uppercase
-                           tracking-[3px] text-[#526D86]"
+                className="font-lora
+                           text-[clamp(14px,4vw,18px)]
+                           uppercase tracking-[2px]
+                           text-[#657452]"
               >
                 January
               </p>
 
               <p
                 data-date
-                className="font-lora text-[32px]
-                           tracking-[4px] text-[#AD895C]"
+                className="font-lora text-[30px]
+                           tracking-[4px]
+                           text-[#987748]"
               >
                 2027
               </p>
@@ -216,22 +244,34 @@ export default function RevealDate() {
 
           </div>
 
+          {/* Floral Divider */}
+
+          <img
+            data-date
+            src="/divider.png"
+            alt=""
+            className="mx-auto mt-4 w-[60%]
+                       max-w-[220px] object-contain"
+          />
+
+          {/* Bottom Message */}
+
           <p
             data-date
-            className="mt-7 text-center font-lora
-                       text-sm italic text-[#647B90]"
+            className="mt-3 text-center font-lora
+                       text-sm italic text-[#657452]"
           >
             Join us as we begin our forever.
           </p>
 
         </div>
 
-        {/* Wide Left Ribbon */}
+        {/* Wide Glitter Left Ribbon */}
 
         <div
           ref={leftRef}
-          className="pointer-events-none absolute inset-x-0
-                     top-1/2 z-20
+          className="pointer-events-none absolute
+                     inset-x-0 top-1/2 z-20
                      h-[clamp(140px,42vw,210px)]
                      -translate-y-1/2"
           style={{
@@ -242,12 +282,12 @@ export default function RevealDate() {
           }}
         />
 
-        {/* Wide Right Ribbon */}
+        {/* Wide Glitter Right Ribbon */}
 
         <div
           ref={rightRef}
-          className="pointer-events-none absolute inset-x-0
-                     top-1/2 z-20
+          className="pointer-events-none absolute
+                     inset-x-0 top-1/2 z-20
                      h-[clamp(140px,42vw,210px)]
                      -translate-y-1/2"
           style={{
@@ -258,17 +298,18 @@ export default function RevealDate() {
           }}
         />
 
-        {/* Large Centre Bow */}
+        {/* Large Glitter Bow */}
 
         <div
           ref={bowRef}
-          className="pointer-events-none absolute inset-0
-                     z-30 overflow-hidden"
+          className="pointer-events-none absolute
+                     inset-0 z-30"
         >
 
           <img
             src="/ribbon-bow.png"
             alt=""
+            draggable={false}
             className="absolute left-1/2 top-1/2
                        w-[175%] max-w-none
                        -translate-x-1/2
@@ -277,22 +318,24 @@ export default function RevealDate() {
 
         </div>
 
-        {/* Tap to Untie */}
+        {/* Tap To Untie Button */}
 
         {!revealed && (
           <button
             ref={buttonRef}
             type="button"
             onClick={handleReveal}
-            className="absolute inset-0 z-40
-                       flex cursor-pointer
+            disabled={opening}
+            className="absolute inset-x-0 -bottom-6
+                       top-0 z-40 flex cursor-pointer
                        items-end justify-center"
           >
 
             <span
               className="animate-pulse font-lora
                          text-[14px] italic
-                         tracking-[2px] text-[#526D86]"
+                         tracking-[2px]
+                         text-[#657452]"
             >
               Tap to Untie
             </span>

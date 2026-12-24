@@ -9,7 +9,9 @@ export default function Family() {
 
   useLayoutEffect(() => {
     if (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches
     ) return;
 
     const ctx = gsap.context(() => {
@@ -49,20 +51,29 @@ export default function Family() {
       className="relative mx-auto flex min-h-[100svh]
                  w-full max-w-[500px] flex-col
                  justify-center overflow-hidden
-                 bg-cover bg-center bg-no-repeat
-                 px-7 py-16"
+                 bg-center bg-no-repeat
+                 px-10 py-24"
+      style={{
+        backgroundImage: "url('/family-bg.png')",
+        backgroundSize: "100% 100%",
+      }}
     >
 
       {/* Invitation Heading */}
 
       <div className="family-reveal text-center">
 
-        <p className="font-lora text-base italic text-[#647B90]">
+        <p
+          className="font-lora text-base italic
+                     text-[#657452]"
+        >
           With the blessings of our elders
         </p>
 
-        <p className="mt-4 font-lora text-sm italic
-                      leading-relaxed text-[#60584D]">
+        <p
+          className="mt-4 font-lora text-sm italic
+                     leading-relaxed text-[#60584D]"
+        >
           We joyfully invite you to celebrate
           <br />
           the wedding of
@@ -72,20 +83,26 @@ export default function Family() {
 
       {/* Floral Divider */}
 
-      <div className="family-reveal my-7 flex justify-center">
+      <div className="family-reveal my-6 flex justify-center">
+
         <img
           src="/divider.png"
           alt=""
-          className="w-[75%] max-w-[260px] object-contain"
+          className="w-[80%] max-w-[280px]
+                     object-contain"
         />
+
       </div>
 
       {/* Groom Details */}
 
-      <div className="family-reveal relative px-4 text-left">
+      <div className="family-reveal relative px-2 text-left">
 
-        <h2 className="mb-6 font-dancing text-[64px]
-                       font-bold leading-none text-[#526D86]">
+        <h2
+          className="mb-6 font-dancing text-[64px]
+                     font-bold leading-none
+                     text-[#657452]"
+        >
           Shubh
         </h2>
 
@@ -94,31 +111,43 @@ export default function Family() {
           {/* Grandparents */}
 
           <div>
-            <p className="mb-2 text-[10px] uppercase
-                          tracking-[2px] text-[#7890A5]">
+
+            <p
+              className="mb-2 text-[10px] uppercase
+                         tracking-[2px] text-[#667451]"
+            >
               Grandson of
             </p>
 
-            <p className="font-lora text-[15px] italic
-                          leading-relaxed text-[#534D43]">
+            <p
+              className="font-lora text-[15px] italic
+                         leading-relaxed text-[#534D43]"
+            >
               Smt. Usha Devi
               <br />
               &amp; Shri Rajababu Agrawal
             </p>
+
           </div>
 
           {/* Parents */}
 
           <div>
-            <p className="mb-2 text-[10px] uppercase
-                          tracking-[2px] text-[#7890A5]">
+
+            <p
+              className="mb-2 text-[10px] uppercase
+                         tracking-[2px] text-[#667451]"
+            >
               Son of
             </p>
 
-            <p className="font-lora text-[15px] italic
-                          leading-relaxed text-[#534D43]">
+            <p
+              className="font-lora text-[15px] italic
+                         leading-relaxed text-[#534D43]"
+            >
               Manisha &amp; Manish Agrawal
             </p>
+
           </div>
 
         </div>
@@ -127,27 +156,36 @@ export default function Family() {
 
       {/* Weds and Floral Separator */}
 
-      <div className="family-reveal my-8 flex flex-col
-                      items-center gap-4">
+      <div
+        className="family-reveal my-7 flex flex-col
+                   items-center gap-3"
+      >
 
-        <p className="font-lora text-3xl italic text-[#AD895C]">
+        <p
+          className="font-lora text-3xl italic
+                     text-[#AD895C]"
+        >
           Weds
         </p>
 
         <img
           src="/divider.png"
           alt=""
-          className="w-[70%] max-w-[240px] object-contain"
+          className="w-[75%] max-w-[260px]
+                     object-contain"
         />
 
       </div>
 
       {/* Bride Details */}
 
-      <div className="family-reveal relative px-4 text-right">
+      <div className="family-reveal relative px-2 text-right">
 
-        <h2 className="mb-6 font-dancing text-[64px]
-                       font-bold leading-none text-[#526D86]">
+        <h2
+          className="mb-6 font-dancing text-[64px]
+                     font-bold leading-none
+                     text-[#657452]"
+        >
           Samiksha
         </h2>
 
@@ -156,31 +194,43 @@ export default function Family() {
           {/* Grandparents */}
 
           <div>
-            <p className="mb-2 text-[10px] uppercase
-                          tracking-[2px] text-[#7890A5]">
+
+            <p
+              className="mb-2 text-[10px] uppercase
+                         tracking-[2px] text-[#667451]"
+            >
               Granddaughter of
             </p>
 
-            <p className="font-lora text-[15px] italic
-                          leading-relaxed text-[#534D43]">
+            <p
+              className="font-lora text-[15px] italic
+                         leading-relaxed text-[#534D43]"
+            >
               Smt. Lalita Devi
               <br />
               &amp; Late Shri Tanmalji Harbhajanka
             </p>
+
           </div>
 
           {/* Parents */}
 
           <div>
-            <p className="mb-2 text-[10px] uppercase
-                          tracking-[2px] text-[#7890A5]">
+
+            <p
+              className="mb-2 text-[10px] uppercase
+                         tracking-[2px] text-[#667451]"
+            >
               Daughter of
             </p>
 
-            <p className="font-lora text-[15px] italic
-                          leading-relaxed text-[#534D43]">
+            <p
+              className="font-lora text-[15px] italic
+                         leading-relaxed text-[#534D43]"
+            >
               Namrata &amp; Anoop Harbajanka
             </p>
+
           </div>
 
         </div>
@@ -189,12 +239,15 @@ export default function Family() {
 
       {/* Bottom Floral Divider */}
 
-      <div className="family-reveal mt-10 flex justify-center">
+      <div className="family-reveal mt-8 flex justify-center">
+
         <img
           src="/divider.png"
           alt=""
-          className="w-[75%] max-w-[260px] object-contain"
+          className="w-[80%] max-w-[280px]
+                     object-contain"
         />
+
       </div>
 
     </section>
