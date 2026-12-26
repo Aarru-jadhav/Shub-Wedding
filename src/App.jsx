@@ -3,7 +3,7 @@ import Family from "./Components/Family";
 import RevealDate from "./Components/RevealDate";
 import Events from "./Components/Events";
 import Countdown from "./Components/Countdown";
-import Rsvp from "./Components/Rsvp";
+// import Rsvp from "./Components/Rsvp";
 import Thankyou from "./Components/Thankyou";
 
 export default function App() {
@@ -14,7 +14,7 @@ export default function App() {
            <RevealDate />
          <Events />
          <Countdown/>
-          <Rsvp />
+          {/* <Rsvp /> */}
           <Thankyou />
     </main>
   );

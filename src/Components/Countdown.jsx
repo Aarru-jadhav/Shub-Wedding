@@ -5,7 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 const TARGET_DATE = new Date(
-  "2027-01-28T12:30:00+05:30"
+  "2027-01-29T12:30:00+05:30"
 ).getTime();
 
 const getTimeLeft = () => {
@@ -114,13 +114,7 @@ export default function Countdown() {
 
       <div className="countdown-reveal text-center">
 
-        <p
-          className="font-lora text-[10px]
-                     uppercase tracking-[4px]
-                     text-[#987748]"
-        >
-          Counting down to
-        </p>
+       
 
         <h2
           className="mt-2 font-dancing
@@ -128,7 +122,7 @@ export default function Countdown() {
                      font-bold leading-tight
                      text-[#657452]"
         >
-          Our Forever
+         Can't wait to celebrate with you
         </h2>
 
       </div>

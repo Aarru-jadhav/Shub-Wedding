@@ -9,6 +9,7 @@ const ASSETS = {
   curtainLeft: "/curtain-left.webp",
   curtainRight: "/curtain-right.webp",
   background: "/intro-background.webp",
+  logo: "/logo.png",
 };
 
 // Reusable Gate and Curtain Panel
@@ -57,7 +58,7 @@ export default function Hero() {
   const [opened, setOpened] = useState(false);
   const [error, setError] = useState("");
 
-  // Preload all animation images
+  // Preload Images
 
   useEffect(() => {
     let active = true;
@@ -90,7 +91,7 @@ export default function Hero() {
     };
   }, []);
 
-  // Lock scrolling during introduction
+  // Smooth Scrolling
 
   useEffect(() => {
     if (!opened) {
@@ -154,7 +155,6 @@ export default function Hero() {
     if (!ready || playingRef.current) return;
 
     playingRef.current = true;
-
     setOpening(true);
 
     if (
@@ -166,10 +166,10 @@ export default function Hero() {
       return;
     }
 
-    const names =
+    const revealItems =
       introRef.current.querySelectorAll("[data-reveal]");
 
-    gsap.set(names, {
+    gsap.set(revealItems, {
       autoAlpha: 0,
       y: 25,
       filter: "blur(6px)",
@@ -192,7 +192,7 @@ export default function Hero() {
       duration: 0.35,
     })
 
-      // Stage 1: Gate Opening Animation
+      // Gate Opening
 
       .addLabel("gateOpen")
 
@@ -221,11 +221,9 @@ export default function Hero() {
         duration: 0.2,
       })
 
-      // Small pause before curtain opening
+      // Curtain Opening
 
       .addLabel("curtainOpen", "+=0.25")
-
-      // Stage 2: Left Curtain Opening
 
       .to(
         leftCurtainRef.current,
@@ -237,8 +235,6 @@ export default function Hero() {
         },
         "curtainOpen"
       )
-
-      // Right Curtain Opening
 
       .to(
         rightCurtainRef.current,
@@ -256,10 +252,10 @@ export default function Hero() {
         duration: 0.2,
       })
 
-      // Stage 3: Couple Name Animation
+      // Logo, Names and Details Reveal
 
       .to(
-        names,
+        revealItems,
         {
           autoAlpha: 1,
           y: 0,
@@ -279,7 +275,7 @@ export default function Hero() {
                  overflow-hidden bg-[#F4EDDF]"
     >
 
-      {/* Final Garden Background */}
+      {/* Garden Background */}
 
       <img
         src={ASSETS.background}
@@ -288,73 +284,117 @@ export default function Hero() {
                    w-full object-fill"
       />
 
-      {/* Couple Name Introduction */}
+      {/* Wedding Introduction */}
 
       <div
         ref={introRef}
         aria-hidden={!opened}
         className="invisible absolute inset-0
                    z-10 flex flex-col items-center
-                   justify-center px-6 pb-[13svh]
-                   text-center opacity-0"
+                   justify-center px-5 pb-[12svh]
+                   text-center opacity-0
+                   mix-blend-multiply"
       >
 
-        <p
-          data-reveal
-          className="mb-7 font-lora text-[11px]
-                     uppercase tracking-[4px]
-                     text-[#8B795D]"
-        >
-          The Wedding Of
-        </p>
+        {/* Wedding Logo */}
+
+       <div data-reveal className="mb-5">
+  <img
+    src={ASSETS.logo}
+    alt="Wedding Logo"
+    className="h-[150px] w-[150px]
+               object-contain brightness-[1.05]"
+  />
+</div>
+        {/* Couple Names */}
 
         <h1
-          className="flex flex-col items-center
-                     leading-tight"
+          data-reveal
+         className="relative left-3 whitespace-nowrap
+             text-[clamp(29px,8.7vw,48px)]
+             leading-tight text-center text-[#657452]"
           style={{
             fontFamily: '"Dancing Script", cursive',
             fontWeight: 700,
           }}
         >
-
-          {/* Groom */}
-
-          <span
-            data-reveal
-            className="text-[clamp(48px,8.5svh,78px)]
-                       text-[#657452]"
-          >
-            Shubh
-          </span>
-
-          {/* Ampersand */}
+          Shubh
 
           <span
-            data-reveal
-            className="my-3 font-lora text-4xl
-                       italic text-[#B08E60]"
+            className="mx-1.5 font-lora
+                       text-[0.55em] italic
+                       text-[#B08E60]"
           >
             &amp;
           </span>
 
-          {/* Bride */}
-
-          <span
-            data-reveal
-            className="text-[clamp(48px,8.5svh,78px)]
-                       text-[#657452]"
-          >
-            Samiksha
-          </span>
-
+          Samiksha
         </h1>
 
+        {/* Wedding Announcement */}
+
+        <p
+          data-reveal
+          className="mt-2 font-lora
+                     text-[clamp(14px,3.8vw,17px)]
+                     italic leading-relaxed
+                     text-[#657452]"
+        >
+          are getting married
+        </p>
+
+        {/* Golden Decorative Separator */}
+
+        <div
+          data-reveal
+          aria-hidden="true"
+          className="my-[clamp(12px,2.5svh,22px)]
+                     flex w-[120px] items-center
+                     justify-center gap-2"
+        >
+
+          <span className="h-px flex-1 bg-[#B99A69]" />
+
+          <span
+            className="h-1.5 w-1.5 rotate-45
+                       bg-[#B99A69]"
+          />
+
+          <span className="h-px flex-1 bg-[#B99A69]" />
+
+        </div>
+
+        {/* Wedding Date */}
+
+        <p
+          data-reveal
+          className="font-lora
+                     text-[clamp(13px,3.7vw,17px)]
+                     font-semibold leading-relaxed
+                     text-[#657452]"
+        >
+          January 28th &amp; 29th, 2027
+        </p>
+
+        {/* Wedding Venue */}
+
+        <p
+          data-reveal
+          className="mt-2 font-lora
+                     text-[clamp(13px,3.5vw,16px)]
+                     leading-relaxed text-[#8B795D]"
+        >
+          Golden Leaves, Indore
+        </p>
+
       </div>
+
+      {/* Opening Screen */}
 
       {!opened && (
         <>
 
-          {/* Golden Curtains - Middle Layer */}
+          {/* Golden Curtains */}
 
           <div
             ref={curtainRef}
@@ -377,7 +417,7 @@ export default function Hero() {
 
           </div>
 
-          {/* Sage Green Gates - Front Layer */}
+          {/* Sage Green Gates */}
 
           <div
             ref={gateRef}
@@ -424,7 +464,7 @@ export default function Hero() {
 
           </div>
 
-          {/* Skip Intro Button */}
+          {/* Skip Intro */}
 
           {(opening || error) && (
             <button
