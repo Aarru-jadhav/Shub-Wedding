@@ -47,17 +47,26 @@ export default function Family() {
 
   return (
     <section
-      ref={sectionRef}
-      className="relative mx-auto flex min-h-[100svh]
-                 w-full max-w-[500px] flex-col
-                 justify-center overflow-hidden
-                 bg-center bg-no-repeat
-                 px-10 py-24"
-      style={{
-        backgroundImage: "url('/family-bg.png')",
-        backgroundSize: "100% 100%",
-      }}
-    >
+  ref={sectionRef}
+  className="relative mx-auto flex min-h-[100svh]
+             w-full max-w-[500px] flex-col
+             justify-center overflow-hidden
+             px-[clamp(34px,11vw,55px)] py-24"
+
+  style={{
+    backgroundColor: "#F5ECDD",
+
+    border: "1px solid transparent",
+
+    borderImageSource: "url('/family-bg.png')",
+
+    borderImageSlice: "28% 28% fill",
+
+    borderImageWidth: "min(49.8vw, 249px) min(28vw, 140px)",
+
+    borderImageRepeat: "stretch",
+  }}
+>
 
       {/* Invitation Heading */}
 

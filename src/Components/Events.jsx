@@ -106,8 +106,6 @@ const flowerStyle = {
   backgroundRepeat: "no-repeat",
 };
 
-// Royal Arch Shape
-
 const archPath = `
   M 180 12
   C 160 32, 136 38, 112 48
@@ -130,7 +128,6 @@ export default function Events() {
   const sectionRef = useRef(null);
 
   useLayoutEffect(() => {
-
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
@@ -139,10 +136,9 @@ export default function Events() {
 
     const ctx = gsap.context(() => {
 
-      // Golden Zig-Zag Rope Animation
+      // 26 & 27 January Golden Rope Animation
 
       gsap.utils.toArray(".event-timeline").forEach((timeline) => {
-
         const svg = timeline.querySelector(".rope-svg");
         const basePath = timeline.querySelector(".rope-base");
         const activePath = timeline.querySelector(".rope-active");
@@ -161,15 +157,103 @@ export default function Events() {
         };
 
         let pathLength = 0;
+        let pauseStops = [];
+        let scrollSpan = 1;
+        let edgePad = 0;
+
+        // Increase this value for longer pauses
+
+        const HOLD_RATIO = 0.55;
+
+        const clamp01 = (value) =>
+          gsap.utils.clamp(0, 1, value);
+
+        const smoothStep = (value) => {
+          const t = clamp01(value);
+          return t * t * (3 - 2 * t);
+        };
+
+        // Find exact knot position on the rope
+
+        const findKnotProgress = (targetY) => {
+          let low = 0;
+          let high = pathLength;
+
+          for (let i = 0; i < 24; i++) {
+            const mid = (low + high) / 2;
+
+            if (
+              activePath.getPointAtLength(mid).y < targetY
+            ) {
+              low = mid;
+            } else {
+              high = mid;
+            }
+          }
+
+          return pathLength
+            ? (low + high) / (2 * pathLength)
+            : 0;
+        };
+
+        // Slow movement and pause at every knot
+
+        const getFlowerProgress = (scrollProgress) => {
+          if (reduceMotion) return 1;
+
+          const raw = clamp01(scrollProgress);
+
+          let previousTime = 0;
+          let previousProgress = 0;
+
+          for (const stop of pauseStops) {
+
+            // Smooth movement towards next event
+
+            if (raw < stop.start) {
+              const t = smoothStep(
+                (raw - previousTime) /
+                  Math.max(
+                    0.0001,
+                    stop.start - previousTime
+                  )
+              );
+
+              return (
+                previousProgress +
+                (stop.progress - previousProgress) * t
+              );
+            }
+
+            // Pause at the event knot
+
+            if (raw <= stop.end) {
+              return stop.progress;
+            }
+
+            previousTime = stop.end;
+            previousProgress = stop.progress;
+          }
+
+          const t = smoothStep(
+            (raw - previousTime) /
+              Math.max(0.0001, 1 - previousTime)
+          );
+
+          return (
+            previousProgress +
+            (1 - previousProgress) * t
+          );
+        };
 
         // Moving Flower
 
         const updateFlower = () => {
-
           if (!pathLength) return;
 
           const distance =
-            pathLength * animation.progress;
+            pathLength *
+            getFlowerProgress(animation.progress);
 
           const point =
             activePath.getPointAtLength(distance);
@@ -183,10 +267,15 @@ export default function Events() {
 
           if (reduceMotion) return;
 
-          // Falling Flowers
+          // Petals continue falling during the pause
+
+          const scrollY = gsap.utils.clamp(
+            0,
+            timeline.clientHeight,
+            animation.progress * scrollSpan - edgePad
+          );
 
           fallingFlowers.forEach((petal) => {
-
             const rowIndex = Number(petal.dataset.row);
             const dropIndex = Number(petal.dataset.drop);
 
@@ -206,16 +295,14 @@ export default function Events() {
               Math.min(
                 140,
                 timeline.clientHeight -
-                  knotY -
-                  delay -
-                  5
+                  knotY - delay - 5
               )
             );
 
             const progress = gsap.utils.clamp(
               0,
               1,
-              (point.y - knotY - delay) / travel
+              (scrollY - knotY - delay) / travel
             );
 
             const direction =
@@ -234,8 +321,7 @@ export default function Events() {
             const rotation =
               direction * progress * 120;
 
-            const scale =
-              0.5 + progress * 0.35;
+            const scale = 0.5 + progress * 0.35;
 
             const opacity =
               Math.sin(progress * Math.PI);
@@ -247,15 +333,12 @@ export default function Events() {
                translate(-50%, -50%)
                rotate(${rotation}deg)
                scale(${scale})`;
-
           });
-
         };
 
-        // Generate Zig-Zag Rope
+        // Generate Golden Zig-Zag Rope
 
         const createPath = () => {
-
           const height = timeline.clientHeight;
 
           if (!height) return;
@@ -276,11 +359,9 @@ export default function Events() {
             { x: 25, y: height - 5 },
           ];
 
-          let d =
-            `M ${points[0].x} ${points[0].y}`;
+          let d = `M ${points[0].x} ${points[0].y}`;
 
           for (let i = 1; i < points.length; i++) {
-
             const previous = points[i - 1];
             const current = points[i];
 
@@ -292,20 +373,42 @@ export default function Events() {
                 ${current.x} ${middleY},
                 ${current.x} ${current.y}
             `;
-
           }
 
           basePath.setAttribute("d", d);
           activePath.setAttribute("d", d);
 
-          pathLength =
-            activePath.getTotalLength();
+          pathLength = activePath.getTotalLength();
 
-          activePath.style.strokeDasharray =
-            pathLength;
+          activePath.style.strokeDasharray = pathLength;
+
+          // Calculate pause duration for every event
+
+          const extraScroll = window.innerHeight * 0.30;
+
+          scrollSpan = height + extraScroll;
+          edgePad = extraScroll / 2;
+
+          pauseStops = rows.map((row) => {
+
+            const knotY =
+              row.offsetTop + row.offsetHeight / 2;
+
+            const centre =
+              (knotY + edgePad) / scrollSpan;
+
+            const halfHold =
+              (row.offsetHeight * HOLD_RATIO) /
+              (2 * scrollSpan);
+
+            return {
+              start: clamp01(centre - halfHold),
+              end: clamp01(centre + halfHold),
+              progress: findKnotProgress(knotY),
+            };
+          });
 
           updateFlower();
-
         };
 
         createPath();
@@ -318,23 +421,24 @@ export default function Events() {
 
         observers.push(observer);
 
-        if (!reduceMotion) {
+        // Slow Scroll Animation
 
+        if (!reduceMotion) {
           gsap.to(animation, {
             progress: 1,
             ease: "none",
+
             onUpdate: updateFlower,
 
             scrollTrigger: {
               trigger: timeline,
-              start: "top 80%",
-              end: "bottom 55%",
-              scrub: 0.7,
+              start: "top 75%",
+              end: "bottom 45%",
+              scrub: 1.8,
+              onRefresh: createPath,
             },
           });
-
         }
-
       });
 
       if (reduceMotion) return;
@@ -342,15 +446,12 @@ export default function Events() {
       // Timeline Event Reveal
 
       gsap.utils.toArray(".event-row").forEach((row) => {
-
         gsap.fromTo(
           row.querySelectorAll(".event-reveal"),
-
           {
             opacity: 0,
             y: 30,
           },
-
           {
             opacity: 1,
             y: 0,
@@ -365,7 +466,6 @@ export default function Events() {
             },
           }
         );
-
       });
 
       // Date and Main Heading Animation
@@ -373,7 +473,6 @@ export default function Events() {
       gsap.utils
         .toArray(".date-heading, .grand-reveal")
         .forEach((element) => {
-
           gsap.from(element, {
             opacity: 0,
             y: 25,
@@ -386,21 +485,18 @@ export default function Events() {
               once: true,
             },
           });
-
         });
 
-      // Main Event Cards Reveal
+      // 28 & 29 January Main Event Cards Reveal
 
       gsap.utils.toArray(".grand-card").forEach((card) => {
 
         const tl = gsap.timeline({
-
           scrollTrigger: {
             trigger: card,
             start: "top 85%",
             once: true,
           },
-
         });
 
         tl.from(
@@ -435,19 +531,14 @@ export default function Events() {
           },
           "-=0.65"
         );
-
       });
 
     }, sectionRef);
 
     return () => {
-
       observers.forEach((observer) => observer.disconnect());
-
       ctx.revert();
-
     };
-
   }, []);
 
   return (
@@ -457,7 +548,7 @@ export default function Events() {
                  bg-[#F5ECDD] px-4 py-16 sm:px-7"
     >
 
-      {/* NEW MAIN HEADING */}
+      {/* Main Heading */}
 
       <h2
         className="text-center font-dancing
@@ -475,17 +566,15 @@ export default function Events() {
                    w-[65%] max-w-[240px]"
       />
 
-      {/* 26 & 27 JANUARY TIMELINE */}
+      {/* 26 & 27 January Timeline */}
 
       {days.slice(0, 2).map((day, dayIndex) => (
 
         <div key={day.date} className="mb-20">
 
-          {/* NEW DATE DESIGN - OPTION 3 */}
+          {/* Date Heading */}
 
           <div className="date-heading mb-8 text-center">
-
-            {/* Weekday */}
 
             <p
               className="mb-2 font-lora text-[10px]
@@ -495,8 +584,6 @@ export default function Events() {
               {day.weekday}
             </p>
 
-            {/* Date */}
-
             <h3
               className="font-lora
                          text-[clamp(30px,8vw,38px)]
@@ -505,17 +592,12 @@ export default function Events() {
             >
               {day.date.split(" ")[0]}
 
-              <sup
-                className="ml-0.5 align-super text-[14px]"
-              >
+              <sup className="ml-0.5 align-super text-[14px]">
                 th
               </sup>
 
               {" "}January
-
             </h3>
-
-            {/* Year and Golden Lines */}
 
             <div
               className="mt-3 flex items-center
@@ -526,8 +608,7 @@ export default function Events() {
 
               <span
                 className="font-lora text-[13px]
-                           tracking-[4px]
-                           text-[#927B58]"
+                           tracking-[4px] text-[#927B58]"
               >
                 2027
               </span>
@@ -548,8 +629,7 @@ export default function Events() {
               aria-hidden="true"
               className="pointer-events-none absolute
                          bottom-0 left-1/2 top-0
-                         z-40 w-[50px]
-                         -translate-x-1/2"
+                         z-40 w-[50px] -translate-x-1/2"
             >
 
               <svg
@@ -604,19 +684,19 @@ export default function Events() {
                   />
 
                 ))
-
               )}
 
             </div>
 
-            {/* Event Rows */}
+            {/* Individual Events */}
 
             {day.events.map((event, index) => {
 
               const previousEvents = days
                 .slice(0, dayIndex)
                 .reduce(
-                  (total, item) => total + item.events.length,
+                  (total, item) =>
+                    total + item.events.length,
                   0
                 );
 
@@ -627,12 +707,11 @@ export default function Events() {
                 textOnRight ? 40 : 10;
 
               return (
-
                 <div
                   key={event.name}
                   data-knot={knotPosition}
                   className="event-row relative grid
-                             min-h-[155px]
+                             min-h-[185px]
                              grid-cols-[minmax(0,1fr)_50px_minmax(0,1fr)]
                              items-center gap-x-1"
                 >
@@ -651,8 +730,7 @@ export default function Events() {
                       height="384"
                       loading="lazy"
                       className="aspect-square w-full
-                                 max-w-[140px]
-                                 object-contain"
+                                 max-w-[140px] object-contain"
                     />
 
                   </div>
@@ -666,8 +744,7 @@ export default function Events() {
 
                     <div
                       className="relative z-10 h-6 w-6
-                                 rounded-full
-                                 bg-[#F5ECDD]"
+                                 rounded-full bg-[#F5ECDD]"
                       style={{
                         ...flowerStyle,
                         transform:
@@ -699,8 +776,7 @@ export default function Events() {
 
                     <p
                       className="mt-2 font-lora text-[13px]
-                                 leading-relaxed
-                                 text-[#67594A]"
+                                 leading-relaxed text-[#67594A]"
                     >
                       {event.time}
                     </p>
@@ -708,9 +784,7 @@ export default function Events() {
                   </div>
 
                 </div>
-
               );
-
             })}
 
           </div>
@@ -719,8 +793,7 @@ export default function Events() {
 
           <div
             className="mx-auto mt-8 flex max-w-[320px]
-                       flex-col items-center px-5
-                       text-center"
+                       flex-col items-center px-5 text-center"
           >
 
             <img
@@ -741,16 +814,14 @@ export default function Events() {
             <div className="mt-4">
 
               <p
-                className="mb-2 text-[10px]
-                           uppercase tracking-[3px]
-                           text-[#987748]"
+                className="mb-2 text-[10px] uppercase
+                           tracking-[3px] text-[#987748]"
               >
                 Venue
               </p>
 
               <p
-                className="font-lora text-sm
-                           leading-relaxed
+                className="font-lora text-sm leading-relaxed
                            text-[#67594A]"
               >
                 {day.venue}
@@ -764,7 +835,7 @@ export default function Events() {
 
       ))}
 
-      {/* 28 & 29 JANUARY MAIN CELEBRATIONS */}
+      {/* 28 & 29 January Main Celebrations */}
 
       <div className="pt-4">
 
@@ -886,11 +957,9 @@ export default function Events() {
                   </h3>
 
                   {event.type && (
-
                     <p className="grand-type">
                       {event.type}
                     </p>
-
                   )}
 
                   <img
@@ -916,49 +985,38 @@ export default function Events() {
               </article>
 
             ))
-
           )}
 
         </div>
 
       </div>
 
-      {/* MAIN EVENT CARD STYLING */}
+      {/* Main Event Cards CSS */}
 
       <style>{`
 
         .grand-card {
-
           --paper: #FAEFE1;
           --heading: #74614D;
 
           position: relative;
-
           display: grid;
           grid-template-rows: 46% 1fr;
-
           align-items: center;
           justify-items: center;
 
           width: 100%;
           max-width: 420px;
-
           height: 520px;
 
           margin-left: auto;
           margin-right: auto;
 
           padding: 64px 40px 33px;
-
           isolation: isolate;
-
         }
 
-
-        /* Royal Frame */
-
         .grand-frame {
-
           position: absolute;
           inset: 0;
 
@@ -966,90 +1024,55 @@ export default function Events() {
           height: 100%;
 
           overflow: visible;
-
           z-index: -1;
 
-          filter:
-            drop-shadow(1px 4px 5px #8B755B25);
-
+          filter: drop-shadow(1px 4px 5px #8B755B25);
         }
 
         .grand-frame-paper {
-
           fill: var(--paper);
-
         }
 
-
-        /* Decorative Flowers */
-
         .grand-flower {
-
           position: absolute;
-
           width: 46px;
           height: 46px;
-
           pointer-events: none;
-
           z-index: 2;
-
         }
 
         .grand-flower-top {
-
           top: 12%;
           left: 7%;
-
           transform: rotate(-25deg);
-
         }
 
         .grand-flower-bottom {
-
           bottom: 0;
           right: 7%;
-
           transform: rotate(25deg);
-
         }
 
-
-        /* 3D Illustration */
-
         .grand-art {
-
           position: relative;
-
           display: flex;
           align-items: center;
           justify-content: center;
-
           width: 100%;
           height: 100%;
-
         }
 
         .grand-art img {
-
           width: 195px;
           height: 195px;
-
           max-width: 100%;
           max-height: 100%;
-
           object-fit: contain;
 
-          filter:
-            drop-shadow(0 5px 6px #78654815);
-
+          filter: drop-shadow(0 5px 6px #78654815);
         }
 
-
-        /* Event Details */
-
         .grand-details {
-
           display: grid;
 
           grid-template-rows:
@@ -1062,195 +1085,106 @@ export default function Events() {
 
           align-items: center;
           justify-items: center;
-
           width: 100%;
-
           text-align: center;
-
         }
 
-
-        /* Event Name */
-
         .grand-title {
-
           grid-row: 1;
 
           font-family: "Dancing Script", cursive;
-
           font-size: clamp(32px, 9vw, 44px);
-
           font-weight: 700;
           line-height: 1.05;
 
           color: var(--heading);
-
           margin: 0;
-
         }
-
-
-        /* Event Category */
 
         .grand-type {
-
           grid-row: 2;
-
           font-family: "Lora", serif;
-
           font-size: 10px;
-
           letter-spacing: 2.5px;
           text-transform: uppercase;
-
           color: #907755;
-
         }
-
-
-        /* Divider */
 
         .grand-divider {
-
           grid-row: 3;
-
           width: 110px;
           height: 28px;
-
           object-fit: contain;
-
         }
-
-
-        /* Weekday */
 
         .grand-weekday {
-
           grid-row: 4;
-
           font-family: "Lora", serif;
-
           font-size: 10px;
-
           text-transform: uppercase;
           letter-spacing: 3px;
-
           color: #907755;
-
         }
-
-
-        /* Date */
 
         .grand-date {
-
           grid-row: 5;
-
           font-family: "Lora", serif;
-
           font-size: 14px;
           font-weight: 700;
-
           text-transform: uppercase;
           letter-spacing: 1px;
-
           color: #67513C;
-
         }
-
-
-        /* Time */
 
         .grand-time {
-
           grid-row: 6;
-
           font-family: "Lora", serif;
-
           font-size: 13px;
-
           color: #78654D;
-
         }
-
-
-        /* Carnival */
 
         .grand-card--floral {
-
           --paper: #F4EFDF;
           --heading: #657452;
-
         }
-
-
-        /* Sangeet */
 
         .grand-card--sangeet {
-
           --paper: #F7EBDA;
           --heading: #77654B;
-
         }
-
-
-        /* Baarat */
 
         .grand-card--baarat {
-
           --paper: #F8EBD5;
           --heading: #78613E;
-
         }
-
-
-        /* Pheras */
 
         .grand-card--pheras {
-
           --paper: #FCF0E1;
           --heading: #657452;
-
         }
-
-
-        /* Reception */
 
         .grand-card--reception {
-
           --paper: #F1EBDC;
           --heading: #657452;
-
         }
-
-
-        /* Small Mobile Screens */
 
         @media (max-width: 360px) {
 
           .grand-card {
-
             height: 470px;
-
             padding: 58px 34px 28px;
-
           }
 
           .grand-art img {
-
             width: 158px;
             height: 158px;
-
           }
 
           .grand-title {
-
             font-size: 33px;
-
           }
 
           .grand-details {
-
             grid-template-rows:
               68px
               17px
@@ -1258,19 +1192,14 @@ export default function Events() {
               17px
               23px
               21px;
-
           }
 
           .grand-date {
-
             font-size: 12px;
-
           }
 
           .grand-time {
-
             font-size: 11px;
-
           }
 
         }
