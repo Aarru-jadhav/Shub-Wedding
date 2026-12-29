@@ -153,15 +153,19 @@ export default function Events() {
   const sectionRef = useRef(null);
 
   useLayoutEffect(() => {
+
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
     const observers = [];
+    const ropeTicks = [];
 
     const ctx = gsap.context(() => {
 
-      // 26 & 27 JANUARY - GOLDEN ROPE ANIMATION
+      // =========================================
+      // MOBILE FIRST GOLDEN ROPE ANIMATION
+      // =========================================
 
       gsap.utils.toArray(".event-timeline").forEach((timeline) => {
 
@@ -181,14 +185,42 @@ export default function Events() {
         let pathLength = 0;
         let pauseStops = [];
 
-        const ANCHOR = 0.58;
-        const HOLD_RATIO = 0.36;
+        let lastScrollY = NaN;
+        let lastViewportHeight = NaN;
+
+        const isMobile = () =>
+          window.innerWidth <= 767;
+
+        // Get Actual Mobile Viewport
+
+        const getViewport = () => {
+
+          const vv = window.visualViewport;
+
+          const viewportHeight =
+            vv?.height || window.innerHeight;
+
+          const viewportTop =
+            vv?.offsetTop || 0;
+
+          return {
+            height: viewportHeight,
+
+            top: viewportTop,
+
+            anchorY:
+              viewportTop +
+              viewportHeight * (isMobile() ? 0.56 : 0.58),
+          };
+        };
 
         const clamp01 = (value) =>
           gsap.utils.clamp(0, 1, value);
 
         const smoothStep = (value) => {
+
           const t = clamp01(value);
+
           return t * t * (3 - 2 * t);
         };
 
@@ -206,8 +238,11 @@ export default function Events() {
             if (
               activePath.getPointAtLength(mid).y < targetY
             ) {
+
               low = mid;
+
             } else {
+
               high = mid;
             }
           }
@@ -217,7 +252,7 @@ export default function Events() {
             : 0;
         };
 
-        // Smooth Flower Movement & Knot Pause
+        // Smooth Flower Motion with Knot Pause
 
         const getFlowerProgress = (scrollProgress) => {
 
@@ -247,7 +282,9 @@ export default function Events() {
             }
 
             if (raw <= stop.end) {
+
               return stop.progress;
+
             }
 
             previousTime = stop.end;
@@ -265,17 +302,16 @@ export default function Events() {
           );
         };
 
-        // Viewport Based Flower Movement
+        // Actual Screen Based Animation
 
-        const updateFlower = () => {
+        const updateFlower = (force = false) => {
 
           if (!pathLength) return;
 
           const rect =
             timeline.getBoundingClientRect();
 
-          const viewportHeight =
-            window.innerHeight;
+          const viewport = getViewport();
 
           const height =
             timeline.clientHeight;
@@ -283,8 +319,19 @@ export default function Events() {
           const scrollY = gsap.utils.clamp(
             0,
             height,
-            viewportHeight * ANCHOR - rect.top
+            viewport.anchorY - rect.top
           );
+
+          // Avoid Unnecessary Frame Updates
+
+          if (
+            !force &&
+            scrollY === lastScrollY &&
+            viewport.height === lastViewportHeight
+          ) return;
+
+          lastScrollY = scrollY;
+          lastViewportHeight = viewport.height;
 
           let progress = reduceMotion
             ? 1
@@ -297,22 +344,26 @@ export default function Events() {
               pathLength * progress
             );
 
-          // Keep Moving Flower Inside the Screen
+          // Keep Flower Inside the Visible Mobile Screen
 
           const anchorInside =
-            rect.top <= viewportHeight * ANCHOR &&
-            rect.bottom >= viewportHeight * ANCHOR;
+            rect.top <= viewport.anchorY &&
+            rect.bottom >= viewport.anchorY;
 
           if (!reduceMotion && anchorInside) {
 
             const minY = Math.max(
               0,
-              viewportHeight * 0.20 - rect.top
+              viewport.top +
+                viewport.height * 0.20 -
+                rect.top
             );
 
             const maxY = Math.min(
               height,
-              viewportHeight * 0.80 - rect.top
+              viewport.top +
+                viewport.height * 0.80 -
+                rect.top
             );
 
             if (
@@ -335,8 +386,12 @@ export default function Events() {
             }
           }
 
+          // Golden Rope Progress
+
           activePath.style.strokeDashoffset =
             pathLength * (1 - progress);
+
+          // Moving Flower Position
 
           flower.style.transform =
             `translate3d(${point.x}px, ${point.y}px, 0)
@@ -344,7 +399,7 @@ export default function Events() {
 
           if (reduceMotion) return;
 
-          // Falling Flowers
+          // Falling Flowers Animation
 
           fallingFlowers.forEach((petal) => {
 
@@ -365,7 +420,8 @@ export default function Events() {
               row.offsetTop +
               row.offsetHeight / 2;
 
-            const delay = dropIndex * 18;
+            const delay =
+              dropIndex * 18;
 
             const travel = Math.max(
               1,
@@ -390,7 +446,8 @@ export default function Events() {
               22 *
               direction;
 
-            const x = knotX + sway;
+            const x =
+              knotX + sway;
 
             const y =
               knotY + progress * travel * 0.9;
@@ -411,6 +468,7 @@ export default function Events() {
                translate(-50%, -50%)
                rotate(${rotation}deg)
                scale(${scale})`;
+
           });
         };
 
@@ -433,11 +491,17 @@ export default function Events() {
             { x: 25, y: 5 },
 
             ...rows.map((row) => ({
+
               x: Number(row.dataset.knot),
-              y: row.offsetTop + row.offsetHeight / 2,
+
+              y:
+                row.offsetTop +
+                row.offsetHeight / 2,
+
             })),
 
             { x: 25, y: height - 5 },
+
           ];
 
           let d =
@@ -467,29 +531,46 @@ export default function Events() {
           activePath.style.strokeDasharray =
             pathLength;
 
+          // Responsive Knot Pause
+
           pauseStops = rows.map((row) => {
 
             const knotY =
               row.offsetTop +
               row.offsetHeight / 2;
 
-            const centre = knotY / height;
+            const centre =
+              knotY / height;
+
+            const holdRatio =
+              isMobile() ? 0.22 : 0.36;
 
             const halfHold =
-              (row.offsetHeight * HOLD_RATIO) /
+              (row.offsetHeight * holdRatio) /
               (2 * height);
 
             return {
-              start: clamp01(centre - halfHold),
-              end: clamp01(centre + halfHold),
-              progress: findKnotProgress(knotY),
+
+              start: clamp01(
+                centre - halfHold
+              ),
+
+              end: clamp01(
+                centre + halfHold
+              ),
+
+              progress:
+                findKnotProgress(knotY),
+
             };
           });
 
-          updateFlower();
+          updateFlower(true);
         };
 
         createPath();
+
+        // Responsive Layout Observer
 
         const observer =
           new ResizeObserver(createPath);
@@ -502,21 +583,17 @@ export default function Events() {
 
         observers.push(observer);
 
-        // Viewport Synchronized Animation
+        // Mobile & Desktop Continuous Viewport Sync
 
         if (!reduceMotion) {
 
-          ScrollTrigger.create({
-            trigger: timeline,
-            start: "top 58%",
-            end: "bottom 58%",
-            onUpdate: updateFlower,
-            onEnter: updateFlower,
-            onLeave: updateFlower,
-            onEnterBack: updateFlower,
-            onLeaveBack: updateFlower,
-            onRefresh: createPath,
-          });
+          const tick = () =>
+            updateFlower();
+
+          gsap.ticker.add(tick);
+
+          ropeTicks.push(tick);
+
         }
       });
 
@@ -557,6 +634,7 @@ export default function Events() {
         .forEach((element) => {
 
           gsap.from(element, {
+
             opacity: 0,
             y: 25,
             duration: 1,
@@ -570,7 +648,7 @@ export default function Events() {
           });
         });
 
-      // 28 & 29 JANUARY - MAIN EVENT ANIMATION
+      // 28 & 29 January Main Event Animation
 
       gsap.utils.toArray(".grand-card").forEach((card) => {
 
@@ -581,6 +659,7 @@ export default function Events() {
             start: "top 85%",
             once: true,
           },
+
         });
 
         tl.from(
@@ -624,13 +703,20 @@ export default function Events() {
 
     }, sectionRef);
 
+    // Cleanup
+
     return () => {
 
       observers.forEach((observer) =>
         observer.disconnect()
       );
 
+      ropeTicks.forEach((tick) =>
+        gsap.ticker.remove(tick)
+      );
+
       ctx.revert();
+
     };
 
   }, []);
@@ -684,6 +770,7 @@ export default function Events() {
                          italic leading-tight
                          text-[#657452]"
             >
+
               {day.date.split(" ")[0]}
 
               <sup className="ml-0.5 align-super text-[14px]">
@@ -703,7 +790,8 @@ export default function Events() {
 
               <span
                 className="font-lora text-[13px]
-                           tracking-[4px] text-[#927B58]"
+                           tracking-[4px]
+                           text-[#927B58]"
               >
                 2027
               </span>
@@ -813,7 +901,7 @@ export default function Events() {
                              items-center gap-x-1"
                 >
 
-                  {/* Event Illustration */}
+                  {/* Event Image */}
 
                   <div
                     className={`event-reveal flex justify-center ${
@@ -932,8 +1020,6 @@ export default function Events() {
                 {day.venue}
               </p>
 
-              {/* NEW - 26 & 27 January Map Button */}
-
               <a
                 href={day.map}
                 target="_blank"
@@ -975,8 +1061,6 @@ export default function Events() {
           />
 
         </div>
-
-        {/* Main Event Cards */}
 
         <div className="space-y-5">
 
@@ -1064,7 +1148,7 @@ export default function Events() {
 
                 </div>
 
-                {/* Event Information */}
+                {/* Event Details */}
 
                 <div className="grand-details">
 
@@ -1098,7 +1182,7 @@ export default function Events() {
                     {event.time}
                   </p>
 
-                  {/* Venue Name and Full Address */}
+                  {/* Venue Name and Address */}
 
                   <div className="grand-venue">
 
@@ -1115,7 +1199,7 @@ export default function Events() {
 
                   </div>
 
-                  {/* Golden Leaves Map Button */}
+                  {/* View on Map */}
 
                   <a
                     href={GRAND_VENUE_MAP}
@@ -1139,8 +1223,6 @@ export default function Events() {
       </div>
 
       <style>{`
-
-        /* Main Event Card */
 
         .grand-card {
 
@@ -1168,8 +1250,6 @@ export default function Events() {
 
         }
 
-        /* Royal Frame */
-
         .grand-frame {
 
           position: absolute;
@@ -1192,8 +1272,6 @@ export default function Events() {
           fill: var(--paper);
 
         }
-
-        /* Flower Decoration */
 
         .grand-flower {
 
@@ -1225,11 +1303,10 @@ export default function Events() {
 
         }
 
-        /* Event Illustration */
-
         .grand-art {
 
           position: relative;
+
           display: flex;
 
           align-items: center;
@@ -1255,8 +1332,6 @@ export default function Events() {
           );
 
         }
-
-        /* Event Details */
 
         .grand-details {
 
@@ -1303,8 +1378,8 @@ export default function Events() {
           font-family: "Lora", serif;
 
           font-size: 10px;
-
           letter-spacing: 2.5px;
+
           text-transform: uppercase;
 
           color: #907755;
@@ -1365,8 +1440,6 @@ export default function Events() {
 
         }
 
-        /* Venue Address */
-
         .grand-venue {
 
           grid-row: 7;
@@ -1385,8 +1458,6 @@ export default function Events() {
 
         }
 
-        /* Google Maps Buttons */
-
         .grand-map {
 
           grid-row: 8;
@@ -1397,6 +1468,7 @@ export default function Events() {
           justify-content: center;
 
           min-height: 32px;
+
           padding: 6px 17px;
 
           border: 1px solid #B99A69;
@@ -1404,11 +1476,13 @@ export default function Events() {
           border-radius: 999px;
 
           background: #FCF6E8;
+
           color: #657452;
 
           font-family: "Lora", serif;
 
           font-size: 11px;
+
           line-height: 1.3;
           letter-spacing: 0.5px;
 
@@ -1478,6 +1552,7 @@ export default function Events() {
           .grand-card {
 
             height: 565px;
+
             padding: 58px 34px 28px;
 
           }
