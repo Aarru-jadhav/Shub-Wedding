@@ -50,7 +50,7 @@ export default function Family() {
       ref={sectionRef}
       className="relative mx-auto flex w-full
                  max-w-[500px] flex-col
-                 overflow-hidden
+                 overflow-hidden text-center
                  px-[clamp(34px,11vw,55px)]
                  pt-14 pb-16"
       style={{
@@ -78,6 +78,9 @@ export default function Family() {
         />
 
       </div>
+      <h1 className="family-reveal text-3xl font-bold text-[#657452] mb-2 font-lora">
+        Shri Ganeshaya Namah
+      </h1>
 
       {/* Invitation Heading */}
 
@@ -116,7 +119,7 @@ export default function Family() {
 
       {/* Groom Details */}
 
-      <div className="family-reveal relative px-2 text-left">
+      <div className="family-reveal relative px-2 text-center">
 
         <h2
           className="mb-3 font-dancing
@@ -144,9 +147,7 @@ export default function Family() {
               className="font-lora text-[15px] italic
                          leading-normal text-[#534D43]"
             >
-              Smt. Usha Devi
-              <br />
-              &amp; Shri Rajababu Agrawal
+              Smt. Usha Devi Rajababu Agrawal
             </p>
 
           </div>
@@ -166,7 +167,7 @@ export default function Family() {
               className="font-lora text-[15px] italic
                          leading-normal text-[#534D43]"
             >
-              Manisha &amp; Manish Agrawal
+              Smt. Manisha Manish Agrawal
             </p>
 
           </div>
@@ -200,7 +201,7 @@ export default function Family() {
 
       {/* Bride Details */}
 
-      <div className="family-reveal relative px-2 text-right">
+      <div className="family-reveal relative px-2 text-center">
 
         <h2
           className="mb-3 font-dancing
@@ -230,7 +231,7 @@ export default function Family() {
             >
               Smt. Lalita Devi
               <br />
-              &amp; Late Shri Tanmalji Harbhajanka
+              &amp; Late Shri Tanmalji Harbajanka
             </p>
 
           </div>
@@ -250,7 +251,7 @@ export default function Family() {
               className="font-lora text-[15px] italic
                          leading-normal text-[#534D43]"
             >
-              Namrata &amp; Anoop Harbajanka
+              Smt. Namrata Anoop Harbajanka
             </p>
 
           </div>

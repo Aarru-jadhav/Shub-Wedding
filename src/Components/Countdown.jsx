@@ -122,7 +122,7 @@ export default function Countdown() {
                      font-bold leading-tight
                      text-[#657452]"
         >
-         Can't wait to celebrate with you
+        We Can't wait to celebrate with you
         </h2>
 
       </div>
@@ -293,13 +293,7 @@ export default function Countdown() {
 
       {/* Bottom Text */}
 
-      <p
-        className="countdown-reveal mt-5
-                   text-center font-lora text-sm
-                   italic text-[#657452]"
-      >
-        Until we say “I do”
-      </p>
+     
 
     </section>
   );

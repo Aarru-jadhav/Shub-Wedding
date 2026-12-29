@@ -190,50 +190,47 @@ Contact: ${contact.trim()}`;
 
           {/* Attendance */}
 
-          <fieldset className="rsvp-reveal">
+          <fieldset className="rsvp-reveal w-full min-w-0">
 
-            <legend className="rsvp-label mx-auto">
-              Will you be joining us?
-            </legend>
+  <legend className="rsvp-label mx-auto">
+    Will you be joining us?
+  </legend>
 
-            <div className="mt-4 grid grid-cols-3 gap-2">
+  <div className="mt-4 grid w-full grid-cols-2 gap-4">
 
-              {[
-                { value: "yes", label: "Yes" },
-                { value: "no", label: "No" },
-                { value: "unsure", label: "Not sure" },
-              ].map((option) => (
+    {[
+      { value: "yes", label: "Yes" },
+      { value: "no", label: "No" },
+    ].map((option) => (
 
-                <label
-                  key={option.value}
-                  className={`rsvp-option ${
-                    attendance === option.value
-                      ? "rsvp-selected"
-                      : ""
-                  }`}
-                >
+      <label
+        key={option.value}
+        className={`rsvp-option w-full ${
+          attendance === option.value
+            ? "rsvp-selected"
+            : ""
+        }`}
+      >
 
-                  <input
-                    type="radio"
-                    name="attendance"
-                    value={option.value}
-                    checked={attendance === option.value}
-                    onChange={(e) =>
-                      setAttendance(e.target.value)
-                    }
-                    required
-                    className="sr-only"
-                  />
+        <input
+          type="radio"
+          name="attendance"
+          value={option.value}
+          checked={attendance === option.value}
+          onChange={(e) => setAttendance(e.target.value)}
+          required
+          className="sr-only"
+        />
 
-                  {option.label}
+        {option.label}
 
-                </label>
+      </label>
 
-              ))}
+    ))}
 
-            </div>
+  </div>
 
-          </fieldset>
+</fieldset>
 
           {/* Error Message */}
 
