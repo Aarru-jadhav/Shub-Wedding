@@ -320,9 +320,9 @@ export default function Hero({ onOpen, onLenisReady }) {
 
   return (
     <section
-      className="relative mx-auto h-[100svh]
-                 w-full max-w-[500px]
-                 overflow-hidden bg-[#F4EDDF]"
+      className="relative mx-auto h-[100dvh]
+           w-full max-w-[500px]
+           overflow-hidden bg-[#F4EDDF]"
     >
 
       {/* Garden Background */}

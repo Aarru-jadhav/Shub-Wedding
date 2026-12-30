@@ -13,25 +13,39 @@ import "./WeddingTheme.css";
 import "./WeddingTheme.js";
 
 export default function App() {
+
   const [isOpened, setIsOpened] = useState(false);
   const [lenis, setLenis] = useState(null);
 
   return (
-    <main className="min-h-screen w-full bg-[#EEE3EB]">
+    <main
+      className="min-h-screen w-full"
+      style={{
+        backgroundColor: isOpened
+          ? "#EEE3EB"
+          : "#89916E",
+      }}
+    >
 
       <Hero
         onOpen={() => setIsOpened(true)}
         onLenisReady={setLenis}
       />
 
-      <Family />
-      <Events />
-      <Countdown />
-      <Rsvp />
-      <Members />
-      <Thankyou />
+      {isOpened && (
+        <>
 
-      {isOpened && <AutoScroll lenis={lenis} />}
+          <Family />
+          <Events />
+          <Countdown />
+          <Rsvp />
+          <Members />
+          <Thankyou />
+
+          <AutoScroll lenis={lenis} />
+
+        </>
+      )}
 
     </main>
   );
