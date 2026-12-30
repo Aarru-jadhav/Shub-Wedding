@@ -1,0 +1,162 @@
+:root {
+
+  --wedding-paper: #F8ECD6;
+  --wedding-green: #657452;
+  --wedding-gold: #B99A69;
+  --paper-texture: none;
+
+}
+
+/* Same Original Paper Texture */
+
+section:has(.event-timeline),
+section:has(.countdown-reveal),
+section.member-section,
+section.wedding-paper,
+section[class*="bg-[#F5ECDD]"]:not(
+  [style*="background-image"]
+):not(
+  [style*="border-image"]
+) {
+
+  background-color: var(--wedding-paper) !important;
+
+  background-image: var(--paper-texture) !important;
+
+  background-size: 360px 360px !important;
+
+  background-repeat: repeat !important;
+
+  background-position: center top !important;
+
+}
+
+/* Consistent Green Heading Colour */
+
+section:has(.event-timeline) .font-dancing:not(.grand-card *),
+section.member-section .font-dancing,
+section:has(.countdown-reveal) .font-dancing {
+
+  color: var(--wedding-green) !important;
+
+}
+
+/* Family Page Bottom Melt */
+
+section:has(.family-reveal) {
+
+  position: relative;
+
+}
+
+section:has(.family-reveal)::after {
+
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  height: 48px;
+
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--wedding-paper)
+  );
+
+  pointer-events: none;
+
+  z-index: 5;
+
+}
+
+/* Wedding Festivities */
+
+section:has(.event-timeline) {
+
+  position: relative;
+
+  padding-top: 32px !important;
+
+}
+
+section:has(.event-timeline)::before {
+
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+  right: 0;
+
+  height: 25px;
+
+  background: linear-gradient(
+    to bottom,
+    var(--wedding-paper),
+    transparent
+  );
+
+  pointer-events: none;
+
+}
+
+/* Member Page Melt */
+
+.member-melt {
+
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--wedding-paper)
+  ) !important;
+
+}
+
+/* RSVP Page Transition */
+
+section:has(.rsvp-reveal)::before {
+
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+  right: 0;
+
+  height: 40px;
+
+  background: linear-gradient(
+    to bottom,
+    var(--wedding-paper),
+    transparent
+  );
+
+  pointer-events: none;
+
+  z-index: 1;
+
+}
+
+/* Mobile Adjustment */
+
+@media (max-width: 380px) {
+
+  section:has(.family-reveal)::after {
+
+    height: 35px;
+
+  }
+
+  section:has(.event-timeline) {
+
+    padding-top: 25px !important;
+
+  }
+
+}

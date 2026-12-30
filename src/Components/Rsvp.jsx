@@ -7,6 +7,7 @@ gsap.registerPlugin(ScrollTrigger);
 const RSVP_NUMBER = "918251077311";
 
 export default function RSVP() {
+
   const sectionRef = useRef(null);
 
   const [name, setName] = useState("");
@@ -15,13 +16,17 @@ export default function RSVP() {
   const [error, setError] = useState("");
 
   useLayoutEffect(() => {
+
     if (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches
     ) return;
 
     const ctx = gsap.context(() => {
 
       gsap.from(".rsvp-reveal", {
+
         opacity: 0,
         y: 20,
         duration: 1.1,
@@ -33,6 +38,7 @@ export default function RSVP() {
           start: "top 85%",
           once: true,
         },
+
       });
 
     }, sectionRef);
@@ -42,21 +48,25 @@ export default function RSVP() {
   }, []);
 
   const handleSubmit = (e) => {
+
     e.preventDefault();
 
     if (!name.trim() || !contact.trim() || !attendance) {
+
       setError("Please complete all the fields.");
+
       return;
+
     }
 
     setError("");
 
     const responses = {
+
       yes: "I would be delighted to join you and celebrate your special day. Wishing you both a lifetime of love and happiness.",
 
       no: "Unfortunately, I won't be able to attend the wedding, but my heartfelt blessings and best wishes are always with you.",
 
-      unsure: "I am not sure yet if I will be able to attend. Sending you both my warmest wishes and blessings.",
     };
 
     const message = `Dear Shubh & Samiksha,
@@ -73,41 +83,38 @@ Contact: ${contact.trim()}`;
       "_blank",
       "noopener,noreferrer"
     );
+
   };
 
   return (
+
     <section
       ref={sectionRef}
-      className="relative mx-auto flex w-full max-w-[500px]
+      className="rsvp-section relative isolate mx-auto
+                 flex w-full max-w-[500px]
                  items-center justify-center
-                 overflow-hidden pt-16 pb-4"
-      style={{
-        backgroundColor: "#F5ECDD",
-
-        backgroundImage: `
-          linear-gradient(
-            to bottom,
-            #F5ECDD 0px,
-            rgba(245, 236, 221, 0) 35px
-          ),
-          url('/rsvp-stationery-bg.webp')
-        `,
-
-        backgroundSize: "100% 100%",
-
-        backgroundPosition: "center",
-
-        backgroundRepeat: "no-repeat",
-
-        minHeight: "clamp(440px, 106vw, 520px)",
-
-        paddingLeft: "clamp(28px, 8vw, 48px)",
-
-        paddingRight: "clamp(28px, 8vw, 48px)",
-      }}
+                 overflow-hidden bg-[#F5ECDD]"
     >
 
-      <div className="w-full">
+      {/* Left Side Decoration */}
+
+      <img
+        src="/rsvp-side.png"
+        alt=""
+        className="rsvp-side rsvp-side-left"
+      />
+
+      {/* Right Side Decoration */}
+
+      <img
+        src="/rsvp-side.png"
+        alt=""
+        className="rsvp-side rsvp-side-right"
+      />
+
+      {/* Main Content */}
+
+      <div className="relative z-10 w-full">
 
         {/* Heading */}
 
@@ -138,7 +145,7 @@ Contact: ${contact.trim()}`;
           className="mt-8 space-y-7"
         >
 
-          {/* Name & Contact Number */}
+          {/* Name and Contact Number */}
 
           <div className="rsvp-reveal grid grid-cols-2 gap-4">
 
@@ -155,7 +162,9 @@ Contact: ${contact.trim()}`;
                 id="guest-name"
                 type="text"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) =>
+                  setName(e.target.value)
+                }
                 placeholder="Your name"
                 autoComplete="name"
                 required
@@ -177,7 +186,9 @@ Contact: ${contact.trim()}`;
                 id="guest-contact"
                 type="tel"
                 value={contact}
-                onChange={(e) => setContact(e.target.value)}
+                onChange={(e) =>
+                  setContact(e.target.value)
+                }
                 placeholder="Your number"
                 autoComplete="tel"
                 required
@@ -192,45 +203,47 @@ Contact: ${contact.trim()}`;
 
           <fieldset className="rsvp-reveal w-full min-w-0">
 
-  <legend className="rsvp-label mx-auto">
-    Will you be joining us?
-  </legend>
+            <legend className="rsvp-label mx-auto">
+              Will you be joining us?
+            </legend>
 
-  <div className="mt-4 grid w-full grid-cols-2 gap-4">
+            <div className="mt-4 grid w-full grid-cols-2 gap-4">
 
-    {[
-      { value: "yes", label: "Yes" },
-      { value: "no", label: "No" },
-    ].map((option) => (
+              {[
+                { value: "yes", label: "Yes" },
+                { value: "no", label: "No" },
+              ].map((option) => (
 
-      <label
-        key={option.value}
-        className={`rsvp-option w-full ${
-          attendance === option.value
-            ? "rsvp-selected"
-            : ""
-        }`}
-      >
+                <label
+                  key={option.value}
+                  className={`rsvp-option w-full ${
+                    attendance === option.value
+                      ? "rsvp-selected"
+                      : ""
+                  }`}
+                >
 
-        <input
-          type="radio"
-          name="attendance"
-          value={option.value}
-          checked={attendance === option.value}
-          onChange={(e) => setAttendance(e.target.value)}
-          required
-          className="sr-only"
-        />
+                  <input
+                    type="radio"
+                    name="attendance"
+                    value={option.value}
+                    checked={attendance === option.value}
+                    onChange={(e) =>
+                      setAttendance(e.target.value)
+                    }
+                    required
+                    className="sr-only"
+                  />
 
-        {option.label}
+                  {option.label}
 
-      </label>
+                </label>
 
-    ))}
+              ))}
 
-  </div>
+            </div>
 
-</fieldset>
+          </fieldset>
 
           {/* Error Message */}
 
@@ -245,7 +258,7 @@ Contact: ${contact.trim()}`;
 
           )}
 
-          {/* Send RSVP */}
+          {/* Submit Button */}
 
           <div className="rsvp-reveal flex justify-center">
 
@@ -264,13 +277,66 @@ Contact: ${contact.trim()}`;
 
       <style>{`
 
-        /* Form Labels */
+        /* Main Section */
+
+        .rsvp-section {
+
+          min-height: clamp(440px, 106vw, 520px);
+
+          padding-top: 55px;
+          padding-bottom: 48px;
+
+          padding-left: clamp(28px, 8vw, 48px);
+          padding-right: clamp(28px, 8vw, 48px);
+
+        }
+
+
+        /* Separate Transparent Side Decoration */
+
+        .rsvp-side {
+
+          position: absolute;
+
+          top: 12px;
+
+          width: 31%;
+
+          max-width: 155px;
+
+          height: calc(100% - 24px);
+
+          object-fit: fill;
+
+          pointer-events: none;
+
+          z-index: 1;
+
+        }
+
+        .rsvp-side-left {
+
+          left: 4px;
+
+        }
+
+        .rsvp-side-right {
+
+          right: 4px;
+
+          transform: scaleX(-1);
+
+        }
+
+
+        /* Labels */
 
         .rsvp-label {
 
           display: block;
 
           font-family: "Lora", serif;
+
           font-size: 12px;
           font-weight: 600;
 
@@ -290,9 +356,11 @@ Contact: ${contact.trim()}`;
           width: 100%;
 
           margin-top: 8px;
+
           padding: 10px 2px;
 
           border: none;
+
           border-bottom: 1px solid #B99A69;
 
           border-radius: 0;
@@ -313,6 +381,7 @@ Contact: ${contact.trim()}`;
         .rsvp-input::placeholder {
 
           color: #A79B89;
+
           font-size: 13px;
 
         }
@@ -331,18 +400,23 @@ Contact: ${contact.trim()}`;
         .rsvp-option {
 
           display: flex;
+
           align-items: center;
+
           justify-content: center;
 
           min-height: 42px;
+
           padding: 8px 4px;
 
           border: 1px solid #B99A69;
+
           border-radius: 4px;
 
           background: transparent;
 
           font-family: "Lora", serif;
+
           font-size: 12px;
 
           color: #657452;
@@ -356,6 +430,7 @@ Contact: ${contact.trim()}`;
         .rsvp-option:focus-within {
 
           outline: 2px solid #657452;
+
           outline-offset: 3px;
 
         }
@@ -363,6 +438,7 @@ Contact: ${contact.trim()}`;
         .rsvp-selected {
 
           background: #657452;
+
           border-color: #657452;
 
           color: #FFF4E1;
@@ -377,11 +453,13 @@ Contact: ${contact.trim()}`;
           padding: 12px 32px;
 
           border: 3px double #C9AF7B;
+
           border-radius: 5px;
 
           background: #657452;
 
           font-family: "Lora", serif;
+
           font-size: 12px;
 
           text-transform: uppercase;
@@ -408,8 +486,22 @@ Contact: ${contact.trim()}`;
 
         }
 
+        @media (max-width: 360px) {
+
+          .rsvp-side {
+
+            width: 27%;
+
+            opacity: 0.8;
+
+          }
+
+        }
+
       `}</style>
 
     </section>
+
   );
+
 }

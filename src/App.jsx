@@ -1,23 +1,38 @@
+import { useState } from "react";
+
 import Hero from "./Components/Hero";
 import Family from "./Components/Family";
-// import RevealDate from "./Components/RevealDate";
 import Events from "./Components/Events";
 import Countdown from "./Components/Countdown";
 import Rsvp from "./Components/Rsvp";
 import Thankyou from "./Components/Thankyou";
 import Members from "./Components/Members";
+import AutoScroll from "./Components/AutoScroll";
+
+import "./WeddingTheme.css";
+import "./WeddingTheme.js";
 
 export default function App() {
+  const [isOpened, setIsOpened] = useState(false);
+  const [lenis, setLenis] = useState(null);
+
   return (
     <main className="min-h-screen w-full bg-[#EEE3EB]">
-      <Hero />
-          <Family />
-           {/* <RevealDate /> */}
-         <Events />
-         <Countdown/>
-          <Rsvp />
-          <Members/>
-          <Thankyou />
+
+      <Hero
+        onOpen={() => setIsOpened(true)}
+        onLenisReady={setLenis}
+      />
+
+      <Family />
+      <Events />
+      <Countdown />
+      <Rsvp />
+      <Members />
+      <Thankyou />
+
+      {isOpened && <AutoScroll lenis={lenis} />}
+
     </main>
   );
 }

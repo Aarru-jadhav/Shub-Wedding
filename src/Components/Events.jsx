@@ -64,7 +64,7 @@ const days = [
         image: "/event-bhat.png",
       },
       {
-        name: "Nikashi",
+        name: "Nikasi",
         time: "7:30 PM",
         image: "/event-nikashi.png",
       },
@@ -101,7 +101,7 @@ const days = [
 
     events: [
       {
-        name: "Baarat",
+        name: "Baraat",
         time: "10:00 AM onwards",
         image: "/event-baarat.png",
         theme: "baarat",
@@ -1511,39 +1511,29 @@ export default function Events() {
         /* Event Colour Themes */
 
         .grand-card--floral {
+  --paper: #FAEFE1;
+  --heading: #657452;
+}
 
-          --paper: #F4EFDF;
-          --heading: #657452;
+.grand-card--sangeet {
+  --paper: #FAEFE1;
+  --heading: #657452;
+}
 
-        }
+.grand-card--baarat {
+  --paper: #FAEFE1;
+  --heading: #657452;
+}
 
-        .grand-card--sangeet {
+.grand-card--pheras {
+  --paper: #FAEFE1;
+  --heading: #657452;
+}
 
-          --paper: #F7EBDA;
-          --heading: #77654B;
-
-        }
-
-        .grand-card--baarat {
-
-          --paper: #F8EBD5;
-          --heading: #78613E;
-
-        }
-
-        .grand-card--pheras {
-
-          --paper: #FCF0E1;
-          --heading: #657452;
-
-        }
-
-        .grand-card--reception {
-
-          --paper: #F1EBDC;
-          --heading: #657452;
-
-        }
+.grand-card--reception {
+  --paper: #FAEFE1;
+  --heading: #657452;
+}
 
         /* Small Mobile Screens */
 

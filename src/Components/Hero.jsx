@@ -12,6 +12,7 @@ const ASSETS = {
   logo: "/logo.png",
 };
 
+
 // Reusable Gate and Curtain Panel
 
 function Panel({ panelRef, src, side }) {
@@ -39,7 +40,9 @@ function Panel({ panelRef, src, side }) {
   );
 }
 
-export default function Hero() {
+
+export default function Hero({ onOpen, onLenisReady }) {
+
   const gateRef = useRef(null);
   const leftGateRef = useRef(null);
   const rightGateRef = useRef(null);
@@ -58,6 +61,7 @@ export default function Hero() {
   const [opened, setOpened] = useState(false);
   const [error, setError] = useState("");
 
+
   // Preload Images
 
   useEffect(() => {
@@ -67,12 +71,14 @@ export default function Hero() {
       Object.values(ASSETS).map(
         (src) =>
           new Promise((resolve, reject) => {
+
             const img = new Image();
 
             img.onload = resolve;
             img.onerror = () => reject(new Error(src));
 
             img.src = src;
+
           })
       )
     )
@@ -89,12 +95,16 @@ export default function Hero() {
       active = false;
       timelineRef.current?.kill();
     };
+
   }, []);
 
-  // Smooth Scrolling
+
+  // Smooth Scrolling with Lenis
 
   useEffect(() => {
+
     if (!opened) {
+
       const previous = document.body.style.overflow;
 
       document.body.style.overflow = "hidden";
@@ -102,26 +112,45 @@ export default function Hero() {
       return () => {
         document.body.style.overflow = previous;
       };
+
     }
 
     if (
       window.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches
-    ) return;
+    ) {
+      onLenisReady?.(null);
+      return;
+    }
 
     const lenis = new Lenis({
+
       duration: 1.2,
       smoothWheel: true,
       autoRaf: true,
+
     });
 
-    return () => lenis.destroy();
-  }, [opened]);
+    // Connect Lenis to AutoScroll
+
+    onLenisReady?.(lenis);
+
+    return () => {
+
+      lenis.destroy();
+
+      onLenisReady?.(null);
+
+    };
+
+  }, [opened, onLenisReady]);
+
 
   // Complete Introduction
 
   const finishIntro = () => {
+
     gsap.set(introRef.current, {
       autoAlpha: 1,
       y: 0,
@@ -138,23 +167,35 @@ export default function Hero() {
 
     setOpening(false);
     setOpened(true);
+
+    // Enable AutoScroll after Opening Animation
+
+    onOpen?.();
+
   };
+
 
   // Skip Introduction
 
   const handleSkip = () => {
+
     timelineRef.current?.kill();
+
     playingRef.current = true;
 
     finishIntro();
+
   };
+
 
   // Main Opening Animation
 
   const handleOpen = () => {
+
     if (!ready || playingRef.current) return;
 
     playingRef.current = true;
+
     setOpening(true);
 
     if (
@@ -162,8 +203,11 @@ export default function Hero() {
         "(prefers-reduced-motion: reduce)"
       ).matches
     ) {
+
       finishIntro();
+
       return;
+
     }
 
     const revealItems =
@@ -185,12 +229,14 @@ export default function Hero() {
 
     timelineRef.current = tl;
 
-    // Tap to Open disappears
+
+    // Tap to Open Disappears
 
     tl.to(buttonRef.current, {
       autoAlpha: 0,
       duration: 0.35,
     })
+
 
       // Gate Opening
 
@@ -220,6 +266,7 @@ export default function Hero() {
         autoAlpha: 0,
         duration: 0.2,
       })
+
 
       // Curtain Opening
 
@@ -252,6 +299,7 @@ export default function Hero() {
         duration: 0.2,
       })
 
+
       // Logo, Names and Details Reveal
 
       .to(
@@ -266,7 +314,9 @@ export default function Hero() {
         },
         "-=0.45"
       );
+
   };
+
 
   return (
     <section
@@ -284,6 +334,7 @@ export default function Hero() {
                    w-full object-fill"
       />
 
+
       {/* Wedding Introduction */}
 
       <div
@@ -298,26 +349,32 @@ export default function Hero() {
 
         {/* Wedding Logo */}
 
-       <div data-reveal className="mb-5">
-  <img
-    src={ASSETS.logo}
-    alt="Wedding Logo"
-    className="h-[150px] w-[150px]
-               object-contain brightness-[1.05]"
-  />
-</div>
+        <div data-reveal className="mb-5">
+
+          <img
+            src={ASSETS.logo}
+            alt="Wedding Logo"
+            className="h-[150px] w-[150px]
+                       object-contain brightness-[1.05]"
+          />
+
+        </div>
+
+
         {/* Couple Names */}
 
         <h1
           data-reveal
-         className="relative left-3 whitespace-nowrap
-             text-[clamp(29px,8.7vw,48px)]
-             leading-tight text-center text-[#657452]"
+          className="relative left-3 whitespace-nowrap
+                     text-[clamp(29px,8.7vw,48px)]
+                     leading-tight text-center
+                     text-[#657452]"
           style={{
             fontFamily: '"Dancing Script", cursive',
             fontWeight: 700,
           }}
         >
+
           Shubh
 
           <span
@@ -329,7 +386,9 @@ export default function Hero() {
           </span>
 
           Samiksha
+
         </h1>
+
 
         {/* Wedding Announcement */}
 
@@ -342,6 +401,7 @@ export default function Hero() {
         >
           are getting married
         </p>
+
 
         {/* Golden Decorative Separator */}
 
@@ -364,6 +424,7 @@ export default function Hero() {
 
         </div>
 
+
         {/* Wedding Date */}
 
         <p
@@ -375,6 +436,7 @@ export default function Hero() {
         >
           January 28th &amp; 29th, 2027
         </p>
+
 
         {/* Wedding Venue */}
 
@@ -388,6 +450,7 @@ export default function Hero() {
         </p>
 
       </div>
+
 
       {/* Opening Screen */}
 
@@ -417,6 +480,7 @@ export default function Hero() {
 
           </div>
 
+
           {/* Sage Green Gates */}
 
           <div
@@ -439,6 +503,7 @@ export default function Hero() {
               side="right"
             />
 
+
             {/* Tap to Open Button */}
 
             <button
@@ -457,16 +522,20 @@ export default function Hero() {
                          tracking-[3px] text-[#50583D]
                          disabled:cursor-default"
             >
+
               {error || (
                 ready ? "Tap to Open" : "Loading..."
               )}
+
             </button>
 
           </div>
 
+
           {/* Skip Intro */}
 
           {(opening || error) && (
+
             <button
               type="button"
               onClick={handleSkip}
@@ -480,6 +549,7 @@ export default function Hero() {
             >
               Skip Intro
             </button>
+
           )}
 
         </>

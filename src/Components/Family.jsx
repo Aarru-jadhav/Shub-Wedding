@@ -78,7 +78,7 @@ export default function Family() {
         />
 
       </div>
-      <h1 className="family-reveal text-3xl font-bold text-[#657452] mb-2 font-lora">
+      <h1 className="family-reveal text-2xl font-bold text-[#657452] mb-2 font-lora">
         Shri Ganeshaya Namah
       </h1>
 
@@ -187,7 +187,7 @@ export default function Family() {
           className="font-lora text-2xl italic
                      text-[#AD895C]"
         >
-          Weds
+          and
         </p>
 
         <img
@@ -231,7 +231,7 @@ export default function Family() {
             >
               Smt. Lalita Devi
               <br />
-              &amp; Late Shri Tanmalji Harbajanka
+              Late Shri Tanmalji Harbajanka
             </p>
 
           </div>
