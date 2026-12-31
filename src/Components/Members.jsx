@@ -9,8 +9,8 @@ const establishments = [
   "Manish Trading Company",
   "R.J. Marketing pvt Ltd",
   "M.R. Agro overseas pvt ltd",
-  "Trimurthi Developers",
-  "Trimurthi Developers and Investors",
+  "Trimurthy Developers",
+  "Trimurthy Developers and Investors",
   "Shikhar Housing Development pvt ltd",
 ];
 
@@ -210,7 +210,7 @@ export default function Member() {
           </p>
 
           <p className="member-location">
-            Narsighbazar, Indore
+            Narsinghbazar, Indore
           </p>
 
         </div>

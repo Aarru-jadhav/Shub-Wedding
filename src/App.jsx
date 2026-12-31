@@ -7,7 +7,6 @@ import Countdown from "./Components/Countdown";
 import Rsvp from "./Components/Rsvp";
 import Thankyou from "./Components/Thankyou";
 import Members from "./Components/Members";
-import AutoScroll from "./Components/AutoScroll";
 
 import "./WeddingTheme.css";
 import "./WeddingTheme.js";
@@ -15,7 +14,6 @@ import "./WeddingTheme.js";
 export default function App() {
 
   const [isOpened, setIsOpened] = useState(false);
-  const [lenis, setLenis] = useState(null);
 
   return (
     <main
@@ -27,10 +25,7 @@ export default function App() {
       }}
     >
 
-      <Hero
-        onOpen={() => setIsOpened(true)}
-        onLenisReady={setLenis}
-      />
+      <Hero onOpen={() => setIsOpened(true)} />
 
       {isOpened && (
         <>
@@ -41,8 +36,6 @@ export default function App() {
           <Rsvp />
           <Members />
           <Thankyou />
-
-          <AutoScroll lenis={lenis} />
 
         </>
       )}

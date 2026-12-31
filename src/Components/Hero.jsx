@@ -56,15 +56,64 @@ export default function Hero({ onOpen, onLenisReady }) {
   const timelineRef = useRef(null);
   const playingRef = useRef(false);
 
+  // Audio Reference
+
+  const audioRef = useRef(null);
+
   const [ready, setReady] = useState(false);
   const [opening, setOpening] = useState(false);
   const [opened, setOpened] = useState(false);
   const [error, setError] = useState("");
 
+  const [musicPlaying, setMusicPlaying] = useState(false);
+
+
+  // Start Background Music
+
+  const playMusic = () => {
+
+    const audio = audioRef.current;
+
+    if (!audio) return;
+
+    audio.volume = 0.5;
+
+    audio.play().catch((error) => {
+
+      console.log("Audio playback error:", error);
+
+      setMusicPlaying(false);
+
+    });
+
+  };
+
+
+  // Music ON / OFF
+
+  const toggleMusic = () => {
+
+    const audio = audioRef.current;
+
+    if (!audio) return;
+
+    if (audio.paused) {
+
+      playMusic();
+
+    } else {
+
+      audio.pause();
+
+    }
+
+  };
+
 
   // Preload Images
 
   useEffect(() => {
+
     let active = true;
 
     Promise.all(
@@ -86,14 +135,19 @@ export default function Hero({ onOpen, onLenisReady }) {
         if (active) setReady(true);
       })
       .catch((err) => {
+
         if (active) {
           setError(`Missing image: ${err.message}`);
         }
+
       });
 
     return () => {
+
       active = false;
+
       timelineRef.current?.kill();
+
     };
 
   }, []);
@@ -110,7 +164,9 @@ export default function Hero({ onOpen, onLenisReady }) {
       document.body.style.overflow = "hidden";
 
       return () => {
+
         document.body.style.overflow = previous;
+
       };
 
     }
@@ -120,8 +176,11 @@ export default function Hero({ onOpen, onLenisReady }) {
         "(prefers-reduced-motion: reduce)"
       ).matches
     ) {
+
       onLenisReady?.(null);
+
       return;
+
     }
 
     const lenis = new Lenis({
@@ -131,8 +190,6 @@ export default function Hero({ onOpen, onLenisReady }) {
       autoRaf: true,
 
     });
-
-    // Connect Lenis to AutoScroll
 
     onLenisReady?.(lenis);
 
@@ -168,8 +225,6 @@ export default function Hero({ onOpen, onLenisReady }) {
     setOpening(false);
     setOpened(true);
 
-    // Enable AutoScroll after Opening Animation
-
     onOpen?.();
 
   };
@@ -180,6 +235,12 @@ export default function Hero({ onOpen, onLenisReady }) {
   const handleSkip = () => {
 
     timelineRef.current?.kill();
+
+    if (!playingRef.current) {
+
+      playMusic();
+
+    }
 
     playingRef.current = true;
 
@@ -195,6 +256,14 @@ export default function Hero({ onOpen, onLenisReady }) {
     if (!ready || playingRef.current) return;
 
     playingRef.current = true;
+
+
+    // Start Music Immediately on Tap
+
+    playMusic();
+
+
+    // Start Opening Animation
 
     setOpening(true);
 
@@ -321,9 +390,22 @@ export default function Hero({ onOpen, onLenisReady }) {
   return (
     <section
       className="relative mx-auto h-[100dvh]
-           w-full max-w-[500px]
-           overflow-hidden bg-[#F4EDDF]"
+                 w-full max-w-[500px]
+                 overflow-hidden bg-[#F4EDDF]"
     >
+
+      {/* Background Music */}
+
+      <audio
+        ref={audioRef}
+        src="/music.mp3"
+        loop
+        preload="auto"
+        onPlay={() => setMusicPlaying(true)}
+        onPause={() => setMusicPlaying(false)}
+        onError={() => setMusicPlaying(false)}
+      />
+
 
       {/* Garden Background */}
 
@@ -554,6 +636,112 @@ export default function Hero({ onOpen, onLenisReady }) {
 
         </>
       )}
+
+
+      {/* Floating Music Button */}
+
+      {(opening || opened) && (
+
+        <button
+          type="button"
+          onClick={toggleMusic}
+          aria-label={
+            musicPlaying ? "Pause music" : "Play music"
+          }
+          aria-pressed={musicPlaying}
+          className={`wedding-music-button ${
+            musicPlaying ? "music-playing" : ""
+          }`}
+        >
+
+          {musicPlaying ? "Ⅱ" : "♫"}
+
+        </button>
+
+      )}
+
+
+      {/* Music Button Styling */}
+
+      <style>{`
+
+        .wedding-music-button {
+
+          position: fixed;
+
+          right: max(
+            18px,
+            calc((100vw - 500px) / 2 + 18px)
+          );
+
+          bottom: calc(
+            24px + env(safe-area-inset-bottom)
+          );
+
+          z-index: 999;
+
+          width: 46px;
+          height: 46px;
+
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          border: 1px solid #B99A69;
+          border-radius: 50%;
+
+          background: #657452;
+          color: #FFF4E1;
+
+          font-size: 21px;
+
+          cursor: pointer;
+
+          box-shadow: 0 3px 12px #00000025;
+
+          transition: transform 0.3s ease;
+
+        }
+
+        .wedding-music-button:active {
+
+          transform: scale(0.93);
+
+        }
+
+        .music-playing {
+
+          animation: weddingMusicPulse 2.5s infinite;
+
+        }
+
+        @keyframes weddingMusicPulse {
+
+          0%, 100% {
+
+            box-shadow: 0 0 0 0 #65745230;
+
+          }
+
+          50% {
+
+            box-shadow: 0 0 0 7px #65745215;
+
+          }
+
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+          .music-playing {
+
+            animation: none;
+
+          }
+
+        }
+
+      `}</style>
 
     </section>
   );
